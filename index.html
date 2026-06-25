@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="إتقان — منصة أكاديمية احترافية تقدم ملخصات دراسية وعروض تقديمية عالية الجودة للطلاب الجامعيين." />
+  <title>إتقان — خدمات أكاديمية احترافية</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0f1e3d;
+      --navy-dark: #070d1c;
+      --navy-mid: #14213f;
+      --gold: #c9a84c;
+      --gold-light: #e8c96d;
+      --gold-dark: #a07a2e;
+      --white: #ffffff;
+      --gray-300: #d1d5db;
+      --text-soft: #8fa0c0;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background: var(--navy-dark);
+      color: var(--white);
+      overflow-x: hidden;
+      direction: rtl;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--navy-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 3px; }
+
+    /* ── Fixed Background Canvas (gradient + particles) ── */
+    #bg-canvas {
+      position: fixed; inset: 0;
+      width: 100%; height: 100%;
+      z-index: 0; pointer-events: none;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 3rem;
+      transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
+      border-bottom: 1px solid transparent;
+    }
+    nav.scrolled {
+      background: rgba(7, 13, 28, 0.82);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(201,168,76,0.14);
+    }
+    .nav-logo { display: flex; align-items: center; gap: 0.7rem; text-decoration: none; }
+    .nav-logo .logo-icon {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--gold-light), var(--gold-dark));
+      border-radius: 11px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; font-weight: 900; color: var(--navy-dark);
+      box-shadow: 0 6px 18px rgba(201,168,76,0.28);
+    }
+    .nav-logo .logo-text {
+      font-size: 1.4rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--white), var(--gold-light));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a {
+      color: var(--gray-300); font-size: 0.95rem; font-weight: 500;
+      text-decoration: none; transition: color 0.2s; position: relative;
+    }
+    .nav-links a:not(.nav-cta)::after {
+      content: ''; position: absolute; bottom: -4px; right: 0;
+      width: 0; height: 2px; background: var(--gold); transition: width 0.3s;
+    }
+    .nav-links a:hover { color: var(--white); }
+    .nav-links a:not(.nav-cta):hover::after { width: 100%; }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: var(--navy-dark) !important; font-weight: 700 !important;
+      padding: 0.55rem 1.4rem; border-radius: 9px;
+      transition: transform 0.2s, box-shadow 0.2s !important;
+    }
+    .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(201,168,76,0.4) !important; }
+
+    /* ── Buttons ── */
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: var(--navy-dark); font-weight: 700; font-size: 1rem;
+      padding: 0.9rem 2rem; border-radius: 11px; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-family: 'Tajawal', sans-serif; border: none; cursor: pointer;
+    }
+    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 34px rgba(201,168,76,0.4); }
+    .btn-secondary {
+      display: inline-flex; align-items: center; gap: 0.6rem;
+      color: var(--white); font-weight: 500; font-size: 1rem;
+      padding: 0.9rem 2rem; border-radius: 11px; text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.04);
+      transition: border-color 0.2s, background 0.2s; font-family: 'Tajawal', sans-serif;
+    }
+    .btn-secondary:hover { border-color: rgba(201,168,76,0.45); background: rgba(201,168,76,0.07); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; z-index: 10; min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 7rem 1.5rem 4rem;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 50px; padding: 0.45rem 1.1rem;
+      font-size: 0.82rem; color: var(--gold-light); margin-bottom: 1.75rem;
+      animation: fadeSlideDown 0.8s ease both;
+    }
+    .hero-badge .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); animation: pulse-dot 2s infinite; }
+    @keyframes pulse-dot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.65); } }
+    #hero h1 {
+      font-size: clamp(2.3rem, 6vw, 4.4rem); font-weight: 900; line-height: 1.25;
+      max-width: 18ch; margin-bottom: 1.5rem; animation: fadeSlideDown 0.8s 0.1s ease both;
+    }
+    #hero h1 .highlight {
+      background: linear-gradient(135deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    #hero p.desc {
+      font-size: clamp(1rem, 2vw, 1.2rem); line-height: 1.9; color: var(--text-soft);
+      max-width: 40rem; margin-bottom: 2.5rem; animation: fadeSlideDown 0.8s 0.2s ease both;
+    }
+    .hero-ctas { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; justify-content: center; animation: fadeSlideDown 0.8s 0.3s ease both; }
+    .hero-stats { display: flex; gap: 3rem; margin-top: 3.5rem; flex-wrap: wrap; justify-content: center; animation: fadeSlideDown 0.8s 0.4s ease both; }
+    .stat-num {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(135deg, var(--white), var(--gold-light));
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-label { font-size: 0.82rem; color: var(--text-soft); margin-top: 0.2rem; }
+
+    @keyframes fadeSlideDown { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+
+    .scroll-indicator {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      z-index: 10; animation: fadeSlideDown 1s 1s ease both;
+    }
+    .scroll-indicator span { font-size: 0.72rem; color: var(--text-soft); letter-spacing: 0.12em; }
+    .scroll-line { width: 1px; height: 48px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scroll-anim 1.6s infinite; }
+    @keyframes scroll-anim {
+      0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
+      50% { opacity: 1; transform: scaleY(1); }
+      100% { opacity: 0; transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    /* ── SCROLL STORY (sticky, scroll-driven) ── */
+    #story { position: relative; z-index: 10; height: 360vh; }
+    .story-sticky {
+      position: sticky; top: 0; height: 100vh;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    #story-canvas { width: min(560px, 86vw); height: min(560px, 86vw); max-height: 70vh; filter: drop-shadow(0 40px 90px rgba(201,168,76,0.18)); }
+    .story-captions { position: absolute; inset: 0; pointer-events: none; }
+    .story-caption {
+      position: absolute; top: 11%; left: 50%; transform: translateX(-50%);
+      text-align: center; width: min(640px, 90vw); opacity: 0; transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .story-caption.active { opacity: 1; }
+    .story-caption .tag {
+      display: inline-block; background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3);
+      color: var(--gold-light); font-size: 0.78rem; padding: 0.3rem 0.95rem; border-radius: 50px; margin-bottom: 0.85rem;
+    }
+    .story-caption h2 { font-size: clamp(1.5rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.35; }
+    .story-caption p { color: var(--text-soft); font-size: 1rem; margin-top: 0.6rem; line-height: 1.8; }
+    .story-progress {
+      position: absolute; bottom: 8%; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 0.6rem;
+    }
+    .story-progress .dot { width: 28px; height: 4px; border-radius: 4px; background: rgba(255,255,255,0.15); transition: background 0.4s; }
+    .story-progress .dot.active { background: var(--gold); }
+
+    /* ── Sections ── */
+    section { position: relative; z-index: 10; }
+    .section-header { text-align: center; margin-bottom: 4rem; }
+    .section-badge {
+      display: inline-block; background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25);
+      color: var(--gold-light); font-size: 0.8rem; padding: 0.35rem 1rem; border-radius: 50px;
+      margin-bottom: 1rem; letter-spacing: 0.05em;
+    }
+    .section-header h2 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 800; line-height: 1.3; }
+    .section-header p { color: var(--text-soft); font-size: 1.05rem; margin-top: 1rem; max-width: 36rem; margin-inline: auto; line-height: 1.8; }
+    .gold-divider { width: 60px; height: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-light)); border-radius: 2px; margin: 1.25rem auto 0; }
+
+    /* ── Services ── */
+    #services { padding: 8rem 3rem; }
+    .services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.75rem; max-width: 1100px; margin: 0 auto; }
+    .service-card {
+      position: relative; background: rgba(20, 33, 63, 0.55); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px; padding: 2.25rem 2rem; overflow: hidden;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    }
+    .service-card::before {
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(201,168,76,0.07), transparent);
+      opacity: 0; transition: opacity 0.3s; border-radius: inherit;
+    }
+    .service-card:hover { transform: translateY(-6px); border-color: rgba(201,168,76,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.45); }
+    .service-card:hover::before { opacity: 1; }
+    .service-card.featured { background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(20,33,63,0.8)); border-color: rgba(201,168,76,0.35); }
+    .card-badge { display: inline-block; background: var(--gold); color: var(--navy-dark); font-size: 0.7rem; font-weight: 700; padding: 0.2rem 0.7rem; border-radius: 50px; margin-bottom: 1rem; }
+    .card-icon { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 1.25rem; }
+    .card-icon.blue { background: rgba(59,130,246,0.15); }
+    .card-icon.gold { background: rgba(201,168,76,0.15); }
+    .card-icon.purple { background: rgba(139,92,246,0.15); }
+    .card-icon.green { background: rgba(34,197,94,0.15); }
+    .service-card h3 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .service-card p { color: var(--text-soft); font-size: 0.9rem; line-height: 1.7; margin-bottom: 1.5rem; }
+    .card-tag {
+      display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; color: var(--text-soft);
+      background: rgba(255,255,255,0.05); padding: 0.3rem 0.75rem; border-radius: 50px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .coming-soon-overlay {
+      position: absolute; inset: 0; background: rgba(7,13,28,0.6); backdrop-filter: blur(2px);
+      border-radius: inherit; display: flex; align-items: center; justify-content: center;
+    }
+    .coming-soon-badge {
+      background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.35); color: var(--gold-light);
+      font-size: 0.85rem; font-weight: 600; padding: 0.5rem 1.25rem; border-radius: 50px;
+    }
+
+    /* ── How it Works ── */
+    #how-it-works { padding: 8rem 3rem; background: linear-gradient(180deg, transparent, rgba(20,33,63,0.3), transparent); }
+    .steps-container { max-width: 900px; margin: 0 auto; position: relative; }
+    .steps-line { position: absolute; top: 28px; right: 28px; width: 2px; height: calc(100% - 56px); background: linear-gradient(to bottom, var(--gold), rgba(201,168,76,0.1)); }
+    .step-item { display: flex; align-items: flex-start; gap: 2rem; margin-bottom: 3rem; position: relative; }
+    .step-number {
+      flex-shrink: 0; width: 56px; height: 56px; background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem; font-weight: 800; color: var(--navy-dark); position: relative; z-index: 1;
+      box-shadow: 0 0 0 6px rgba(201,168,76,0.12);
+    }
+    .step-content h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.5rem; padding-top: 0.85rem; }
+    .step-content p { color: var(--text-soft); font-size: 0.9rem; line-height: 1.7; }
+
+    /* ── Testimonials ── */
+    #testimonials { padding: 8rem 3rem; }
+    .testimonials-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; max-width: 1000px; margin: 0 auto; }
+    .testimonial-card { background: rgba(20,33,63,0.5); border: 1px solid rgba(255,255,255,0.07); border-radius: 18px; padding: 1.75rem; transition: transform 0.3s, border-color 0.3s; }
+    .testimonial-card:hover { transform: translateY(-4px); border-color: rgba(201,168,76,0.2); }
+    .stars { color: var(--gold); font-size: 1rem; margin-bottom: 1rem; letter-spacing: 2px; }
+    .testimonial-text { color: var(--gray-300); font-size: 0.92rem; line-height: 1.75; margin-bottom: 1.25rem; }
+    .testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+    .author-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--navy-mid), var(--navy)); border: 2px solid rgba(201,168,76,0.3); display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .author-name { font-size: 0.9rem; font-weight: 600; }
+    .author-desc { font-size: 0.75rem; color: var(--text-soft); }
+
+    /* ── CTA ── */
+    #cta-section { padding: 8rem 3rem; text-align: center; }
+    .cta-box { max-width: 700px; margin: 0 auto; background: linear-gradient(135deg, rgba(201,168,76,0.12), rgba(20,33,63,0.6)); border: 1px solid rgba(201,168,76,0.25); border-radius: 28px; padding: 4rem 3rem; position: relative; overflow: hidden; }
+    .cta-box::before { content: ''; position: absolute; top: -40%; left: -20%; width: 60%; height: 80%; background: radial-gradient(ellipse, rgba(201,168,76,0.12), transparent 70%); pointer-events: none; }
+    .cta-box h2 { font-size: clamp(1.6rem, 3.5vw, 2.5rem); font-weight: 800; margin-bottom: 1rem; }
+    .cta-box p { color: var(--text-soft); font-size: 1rem; line-height: 1.8; margin-bottom: 2rem; }
+    .cta-buttons { display: flex; align-items: center; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+
+    /* ── Footer ── */
+    footer { padding: 3rem; border-top: 1px solid rgba(255,255,255,0.07); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; position: relative; z-index: 10; }
+    .footer-logo { font-size: 1.2rem; font-weight: 800; color: var(--gold-light); }
+    .footer-links { display: flex; gap: 1.5rem; }
+    .footer-links a { color: var(--text-soft); font-size: 0.85rem; text-decoration: none; transition: color 0.2s; }
+    .footer-links a:hover { color: var(--gold-light); }
+    .footer-copy { color: var(--text-soft); font-size: 0.8rem; }
+
+    /* ── Reveal ── */
+    .reveal { opacity: 0; transform: translateY(30px); filter: blur(4px); transition: opacity 0.7s ease, transform 0.7s ease, filter 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    /* ── Responsive ── */
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      #hero { padding: 6rem 1.5rem 4rem; }
+      .hero-stats { gap: 2rem; }
+      #story { height: 320vh; }
+      .story-caption { top: 8%; }
+      #services, #how-it-works, #testimonials, #cta-section { padding: 5rem 1.5rem; }
+      .steps-line { display: none; }
+      .cta-box { padding: 2.5rem 1.5rem; }
+      footer { padding: 2rem 1.5rem; justify-content: center; text-align: center; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Fixed Background (gradient + particles) -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- Navigation -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">
+    <div class="logo-icon">إ</div>
+    <span class="logo-text">إتقان</span>
+  </a>
+  <div class="nav-links">
+    <a href="#services">الخدمات</a>
+    <a href="#how-it-works">كيف يعمل</a>
+    <a href="#testimonials">آراء الطلاب</a>
+    <a href="#cta-section" class="nav-cta">ابدأ الآن</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-badge">
+    <span class="dot"></span>
+    منصة أكاديمية احترافية للطلاب الجامعيين
+  </div>
+  <h1>
+    وقتك أثمن من أن تضيعه في
+    <span class="highlight">ما يمكن إتقانه</span>
+  </h1>
+  <p class="desc">
+    ملخصات دراسية احترافية وعروض تقديمية مصممة بعناية،
+    لتركّز على الفهم وتحقق أفضل النتائج بأقل جهد.
+  </p>
+  <div class="hero-ctas">
+    <a href="#services" class="btn-primary">
+      اكتشف الخدمات
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#how-it-works" class="btn-secondary">كيف يعمل؟</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-num" data-count="500">0</div>
+      <div class="stat-label">طالب استفاد</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="98" data-suffix="%">0</div>
+      <div class="stat-label">رضا العملاء</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num" data-count="48" data-suffix="h">0</div>
+      <div class="stat-label">سرعة التسليم</div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>اكتشف القصة</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- SCROLL STORY -->
+<section id="story">
+  <div class="story-sticky">
+    <canvas id="story-canvas" width="560" height="560"></canvas>
+    <div class="story-captions">
+      <div class="story-caption" data-stage="0">
+        <span class="tag">الفكرة</span>
+        <h2>كل ما تحتاجه يبدأ من كتاب</h2>
+        <p>مادتك الدراسية كاملة — نفتحها صفحة بصفحة بحثاً عن جوهرها.</p>
+      </div>
+      <div class="story-caption" data-stage="1">
+        <span class="tag">العمل</span>
+        <h2>نُلخّص ونكتب بإتقان</h2>
+        <p>قلمنا يلتقط أهم النقاط والمفاهيم بأسلوب واضح وسهل الحفظ.</p>
+      </div>
+      <div class="story-caption" data-stage="2">
+        <span class="tag">النتيجة</span>
+        <h2>ملخص مرتّب بين يديك</h2>
+        <p>صفحات متناثرة تتحوّل إلى ملخص منظّم احترافي جاهز للمذاكرة.</p>
+      </div>
+    </div>
+    <div class="story-progress">
+      <div class="dot" data-dot="0"></div>
+      <div class="dot" data-dot="1"></div>
+      <div class="dot" data-dot="2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header reveal">
+    <span class="section-badge">خدماتنا</span>
+    <h2>كل ما تحتاجه في مكان واحد</h2>
+    <div class="gold-divider"></div>
+    <p>نقدم حلولاً أكاديمية متكاملة تساعدك على التفوق وتوفير وقتك الثمين</p>
+  </div>
+
+  <div class="services-grid">
+    <div class="service-card featured reveal reveal-delay-1">
+      <span class="card-badge">الأكثر طلباً</span>
+      <div class="card-icon gold">📚</div>
+      <h3>ملخصات دراسية احترافية</h3>
+      <p>ملخصات مرتبة ومنظمة بأسلوب احترافي، تغطي أهم النقاط والمفاهيم بطريقة سهلة الفهم والحفظ.</p>
+      <span class="card-tag">✓ تسليم سريع &nbsp;·&nbsp; ✓ محتوى دقيق</span>
+    </div>
+
+    <div class="service-card reveal reveal-delay-2">
+      <div class="card-icon blue">🎨</div>
+      <h3>عروض PowerPoint احترافية</h3>
+      <p>تصميم عروض تقديمية جذابة واحترافية تعكس مستواك الأكاديمي وتترك انطباعاً مميزاً لدى أساتذتك.</p>
+      <span class="card-tag">✓ تصميم مخصص &nbsp;·&nbsp; ✓ جاهز للعرض</span>
+    </div>
+
+    <div class="service-card reveal reveal-delay-3">
+      <div class="card-icon purple">❓</div>
+      <h3>أسئلة مراجعة</h3>
+      <p>بنك أسئلة شامل يساعدك على المراجعة والتحضير الفعّال للاختبارات مع تمارين تطبيقية متنوعة.</p>
+      <span class="card-tag">📘 قريباً</span>
+      <div class="coming-soon-overlay"><span class="coming-soon-badge">قريباً ✦</span></div>
+    </div>
+
+    <div class="service-card reveal reveal-delay-1">
+      <div class="card-icon green">🗺️</div>
+      <h3>خرائط ذهنية</h3>
+      <p>خرائط ذهنية مرئية تساعدك على استيعاب العلاقات بين المفاهيم وتسهيل المذاكرة بأسلوب إبداعي.</p>
+      <span class="card-tag">🗺️ قريباً</span>
+      <div class="coming-soon-overlay"><span class="coming-soon-badge">قريباً ✦</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how-it-works">
+  <div class="section-header reveal">
+    <span class="section-badge">الطريقة</span>
+    <h2>بسيط وسريع في ٣ خطوات</h2>
+    <div class="gold-divider"></div>
+    <p>نجعل الحصول على مساعدتك الأكاديمية أمراً سهلاً وسريعاً</p>
+  </div>
+
+  <div class="steps-container">
+    <div class="steps-line"></div>
+    <div class="step-item reveal reveal-delay-1">
+      <div class="step-number">١</div>
+      <div class="step-content">
+        <h3>أرسل طلبك</h3>
+        <p>أخبرنا بالمادة والمتطلبات من خلال نموذج بسيط أو عبر التواصل المباشر معنا. كلما كانت التفاصيل أوضح، كانت النتيجة أدق.</p>
+      </div>
+    </div>
+    <div class="step-item reveal reveal-delay-2">
+      <div class="step-number">٢</div>
+      <div class="step-content">
+        <h3>نبدأ العمل فوراً</h3>
+        <p>فريقنا المتخصص يراجع طلبك ويبدأ التنفيذ باحترافية ودقة، مع الالتزام بمعايير الجودة العالية في كل خطوة.</p>
+      </div>
+    </div>
+    <div class="step-item reveal reveal-delay-3">
+      <div class="step-number">٣</div>
+      <div class="step-content">
+        <h3>تستلم عملاً متقناً</h3>
+        <p>تحصل على نتيجتك في الوقت المتفق عليه بجودة تفوق توقعاتك، مع إمكانية التعديل حتى تصل للمثالية.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials">
+  <div class="section-header reveal">
+    <span class="section-badge">آراء الطلاب</span>
+    <h2>يتحدثون عن تجربتهم</h2>
+    <div class="gold-divider"></div>
+  </div>
+
+  <div class="testimonials-grid">
+    <div class="testimonial-card reveal reveal-delay-1">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"الملخص الذي حصلت عليه كان منظماً ومركزاً بشكل رائع. وفّر عليّ ساعات من الدراسة وساعدني على اجتياز الاختبار بنتيجة ممتازة."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">👩‍🎓</div>
+        <div><div class="author-name">سارة المطيري</div><div class="author-desc">طالبة طب، جامعة الملك سعود</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-2">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"طلبت عرضاً تقديمياً لمشروع التخرج وكانت النتيجة أفضل بكثير مما توقعت. التصميم احترافي جداً وأثنى عليه الدكتور أمام الجميع."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">👨‍💻</div>
+        <div><div class="author-name">محمد العتيبي</div><div class="author-desc">طالب هندسة، جامعة الملك فهد</div></div>
+      </div>
+    </div>
+    <div class="testimonial-card reveal reveal-delay-3">
+      <div class="stars">★★★★★</div>
+      <p class="testimonial-text">"خدمة سريعة ودقيقة، التسليم في الوقت المحدد والجودة ممتازة. أنصح كل طالب يريد التميز دون إضاعة الوقت."</p>
+      <div class="testimonial-author">
+        <div class="author-avatar">👩‍📚</div>
+        <div><div class="author-name">نورة الشمري</div><div class="author-desc">طالبة إدارة أعمال</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta-section">
+  <div class="cta-box reveal">
+    <h2>جاهز للبدء؟<br/>دعنا نساعدك على التفوق</h2>
+    <p>انضم إلى مئات الطلاب الذين وثقوا بإتقان وحققوا نتائج أفضل. خدمة سريعة، جودة لا تُنافَس، وسعر مناسب.</p>
+    <div class="cta-buttons">
+      <a href="#" class="btn-primary">
+        تواصل معنا الآن
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">إتقان</div>
+  <div class="footer-links">
+    <a href="#services">الخدمات</a>
+    <a href="#how-it-works">كيف يعمل</a>
+    <a href="#testimonials">آراء الطلاب</a>
+    <a href="#">تواصل معنا</a>
+  </div>
+  <div class="footer-copy">© 2026 إتقان. جميع الحقوق محفوظة.</div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ───────────── Background: gradient + drifting particles ───────────── */
+  const bgCanvas = document.getElementById('bg-canvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let particles = [];
+
+  function resizeBg() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    bgCanvas.width = window.innerWidth * dpr;
+    bgCanvas.height = window.innerHeight * dpr;
+    bgCanvas.style.width = window.innerWidth + 'px';
+    bgCanvas.style.height = window.innerHeight + 'px';
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initParticles();
+  }
+  function initParticles() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const count = Math.min(120, Math.floor((w * h) / 14000));
+    particles = [];
+    for (let i = 0; i < count; i++) {
+      particles.push({
+        x: Math.random() * w, y: Math.random() * h,
+        r: Math.random() * 1.3 + 0.3,
+        vx: (Math.random() - 0.5) * 0.18, vy: (Math.random() - 0.5) * 0.18,
+        op: Math.random() * 0.5 + 0.15,
+      });
+    }
+  }
+  function drawBg() {
+    const w = window.innerWidth, h = window.innerHeight;
+    bgCtx.clearRect(0, 0, w, h);
+    const grad = bgCtx.createRadialGradient(w * 0.5, h * 0.32, 0, w * 0.5, h * 0.32, w * 0.85);
+    grad.addColorStop(0, 'rgba(20,33,63,0.65)');
+    grad.addColorStop(1, 'rgba(7,13,28,0)');
+    bgCtx.fillStyle = grad;
+    bgCtx.fillRect(0, 0, w, h);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = w; else if (p.x > w) p.x = 0;
+      if (p.y < 0) p.y = h; else if (p.y > h) p.y = 0;
+      bgCtx.beginPath();
+      bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      bgCtx.fillStyle = 'rgba(255,255,255,' + p.op + ')';
+      bgCtx.fill();
+    }
+    if (!reduceMotion) requestAnimationFrame(drawBg);
+  }
+  resizeBg();
+  window.addEventListener('resize', resizeBg);
+  if (reduceMotion) drawBg(); else requestAnimationFrame(drawBg);
+
+  /* ───────────── Scroll Story: book → pen → organized summary ───────────── */
+  const storyEl = document.getElementById('story');
+  const sCanvas = document.getElementById('story-canvas');
+  const sc = sCanvas.getContext('2d');
+  let storyProgress = 0;     // 0..1 across the whole #story section
+  let renderedProgress = -1; // for eased animation
+  const PAGE_TINTS = ['#f7f2ea', '#fbf6ef', '#f1ece3'];
+
+  function sizeStoryCanvas() {
+    const size = sCanvas.clientWidth;
+    sCanvas.width = size * dpr;
+    sCanvas.height = size * dpr;
+    sc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    renderedProgress = -1;
+  }
+
+  function easeInOut(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+  function seg(p, a, b) { return clamp01((p - a) / (b - a)); }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    if (typeof r === 'number') r = [r, r, r, r];
+    ctx.beginPath();
+    ctx.moveTo(x + r[0], y);
+    ctx.arcTo(x + w, y, x + w, y + h, r[1]);
+    ctx.arcTo(x + w, y + h, x, y + h, r[2]);
+    ctx.arcTo(x, y + h, x, y, r[3]);
+    ctx.arcTo(x, y, x + w, y, r[0]);
+    ctx.closePath();
+  }
+
+  function drawStory(p, t) {
+    const W = sCanvas.clientWidth, H = sCanvas.clientHeight;
+    const cx = W / 2, cy = H / 2;
+    sc.clearRect(0, 0, W, H);
+
+    // ambient glow
+    const glow = sc.createRadialGradient(cx, cy, 10, cx, cy, W * 0.55);
+    glow.addColorStop(0, 'rgba(201,168,76,0.14)');
+    glow.addColorStop(1, 'rgba(201,168,76,0)');
+    sc.fillStyle = glow;
+    sc.fillRect(0, 0, W, H);
+
+    const open = seg(p, 0.0, 0.38);    // book opens
+    const write = seg(p, 0.4, 0.66);   // pen writes
+    const organize = seg(p, 0.66, 1.0);// pages organize into summary
+
+    if (organize < 0.02) {
+      drawBook(cx, cy, W, easeInOut(open), write, t);
+    }
+    if (organize > 0.0) {
+      drawSummary(cx, cy, W, easeInOut(organize), t);
+    }
+  }
+
+  function drawBook(cx, cy, W, open, write, t) {
+    const bw = W * 0.30, bh = W * 0.40;
+    const float = Math.sin(t * 0.0012) * 6;
+    const y0 = cy - bh / 2 + float;
+
+    // soft shadow
+    sc.save();
+    sc.fillStyle = 'rgba(0,0,0,0.25)';
+    sc.beginPath();
+    sc.ellipse(cx, cy + bh / 2 + 30 + float, bw * 1.1, 22, 0, 0, Math.PI * 2);
+    sc.fill();
+    sc.restore();
+
+    // back cover (revealed as it opens)
+    const spread = open * bw * 1.05;
+    // right page (open)
+    sc.save();
+    sc.translate(cx, 0);
+    drawPage(spread, y0, bw, bh, PAGE_TINTS[0], open, write, false, t);
+    drawPage(-spread - bw, y0, bw, bh, PAGE_TINTS[1], open, write, true, t);
+    sc.restore();
+
+    // closed cover sitting on top while still closed
+    if (open < 0.98) {
+      const coverAlpha = 1 - open;
+      sc.save();
+      sc.globalAlpha = Math.max(0, coverAlpha);
+      const cw = bw, x0 = cx - cw / 2;
+      const cg = sc.createLinearGradient(x0, y0, x0 + cw, y0);
+      cg.addColorStop(0, '#16264a');
+      cg.addColorStop(0.5, '#24386a');
+      cg.addColorStop(1, '#16264a');
+      sc.fillStyle = cg;
+      roundRectPath(sc, x0, y0, cw, bh, 8);
+      sc.fill();
+      // gold frame
+      sc.strokeStyle = 'rgba(201,168,76,0.6)';
+      sc.lineWidth = 1.5;
+      roundRectPath(sc, x0 + 12, y0 + 12, cw - 24, bh - 24, 4);
+      sc.stroke();
+      // title
+      sc.fillStyle = 'rgba(232,201,109,0.95)';
+      sc.textAlign = 'center';
+      sc.font = '700 ' + Math.round(W * 0.045) + 'px Tajawal, Arial';
+      sc.fillText('إتقان', cx, cy + float - 6);
+      sc.font = '400 ' + Math.round(W * 0.022) + 'px Tajawal, Arial';
+      sc.fillStyle = 'rgba(232,201,109,0.6)';
+      sc.fillText('خدمات أكاديمية', cx, cy + float + 22);
+      sc.restore();
+    }
+  }
+
+  function drawPage(x, y, w, h, tint, open, write, isLeft, t) {
+    if (open < 0.02) return;
+    sc.save();
+    sc.globalAlpha = Math.min(1, open * 1.4);
+    sc.fillStyle = tint;
+    sc.shadowColor = 'rgba(0,0,0,0.18)';
+    sc.shadowBlur = 14;
+    roundRectPath(sc, x, y, w, h, 5);
+    sc.fill();
+    sc.shadowBlur = 0;
+
+    // ruled lines, with pen "writing" them in on the right page
+    const lines = 9;
+    const pad = w * 0.12;
+    for (let i = 0; i < lines; i++) {
+      const ly = y + h * 0.16 + i * (h * 0.74 / lines);
+      let frac = 1;
+      if (!isLeft && write < 1) {
+        // reveal line by line as pen writes
+        const lineStart = i / lines;
+        frac = clamp01((write - lineStart) * lines);
+      }
+      if (frac <= 0) continue;
+      sc.strokeStyle = (i % 3 === 0) ? 'rgba(201,168,76,0.45)' : 'rgba(90,70,40,0.18)';
+      sc.lineWidth = (i % 3 === 0) ? 2 : 1;
+      sc.beginPath();
+      sc.moveTo(x + pad, ly);
+      sc.lineTo(x + pad + (w - pad * 2) * frac, ly);
+      sc.stroke();
+    }
+    sc.restore();
+
+    // pen on the right page while writing
+    if (!isLeft && write > 0 && write < 1) {
+      const lineH = h * 0.74 / lines;
+      const curLine = Math.min(lines - 1, Math.floor(write * lines));
+      const lineFrac = (write * lines) % 1;
+      const pad2 = w * 0.12;
+      const penX = x + pad2 + (w - pad2 * 2) * lineFrac;
+      const penY = y + h * 0.16 + curLine * lineH;
+      drawPen(penX, penY, t);
+    }
+  }
+
+  function drawPen(x, y, t) {
+    sc.save();
+    sc.translate(x, y);
+    sc.rotate(-0.7 + Math.sin(t * 0.02) * 0.03);
+    const len = sCanvas.clientWidth * 0.16;
+    const pg = sc.createLinearGradient(0, -len, 0, 0);
+    pg.addColorStop(0, '#e8c96d');
+    pg.addColorStop(0.5, '#c9a84c');
+    pg.addColorStop(1, '#a07a2e');
+    sc.fillStyle = pg;
+    roundRectPath(sc, -3, -len, 6, len, 3);
+    sc.fill();
+    // nib
+    sc.fillStyle = '#3a3a3a';
+    sc.beginPath();
+    sc.moveTo(-3, 0); sc.lineTo(3, 0); sc.lineTo(0, 9); sc.closePath();
+    sc.fill();
+    // ink tip
+    sc.beginPath();
+    sc.arc(0, 9, 1.6, 0, Math.PI * 2);
+    sc.fillStyle = 'rgba(201,168,76,0.9)';
+    sc.fill();
+    sc.restore();
+  }
+
+  function drawSummary(cx, cy, W, k, t) {
+    // three loose pages converge into a neat stacked summary card
+    const cardW = W * 0.34, cardH = W * 0.44;
+    const targets = [
+      { x: cx - cardW / 2, y: cy - cardH / 2, rot: 0 },
+      { x: cx - cardW / 2, y: cy - cardH / 2, rot: 0 },
+      { x: cx - cardW / 2, y: cy - cardH / 2, rot: 0 },
+    ];
+    const starts = [
+      { x: cx - W * 0.34, y: cy + W * 0.10, rot: -0.5 },
+      { x: cx + W * 0.30, y: cy - W * 0.12, rot: 0.45 },
+      { x: cx + W * 0.05, y: cy + W * 0.22, rot: 0.2 },
+    ];
+    for (let i = 2; i >= 0; i--) {
+      const s = starts[i], tg = targets[i];
+      const offset = (i - 1) * 7 * k; // small stacked offset at the end
+      const x = s.x + (tg.x + offset - s.x) * k;
+      const y = s.y + (tg.y - offset - s.y) * k;
+      const rot = s.rot + (tg.rot - s.rot) * k;
+      const float = Math.sin(t * 0.0012 + i) * 4 * k;
+      sc.save();
+      sc.translate(x + cardW / 2, y + cardH / 2 + float);
+      sc.rotate(rot);
+      sc.translate(-cardW / 2, -cardH / 2);
+      sc.fillStyle = PAGE_TINTS[i];
+      sc.shadowColor = 'rgba(0,0,0,0.3)';
+      sc.shadowBlur = 18;
+      roundRectPath(sc, 0, 0, cardW, cardH, 8);
+      sc.fill();
+      sc.shadowBlur = 0;
+
+      // only the top page (i===0) gets the polished summary layout, fading in
+      if (i === 0) {
+        const a = clamp01((k - 0.55) / 0.45);
+        sc.globalAlpha = a;
+        // gold header bar
+        sc.fillStyle = 'rgba(201,168,76,0.85)';
+        roundRectPath(sc, cardW * 0.1, cardH * 0.1, cardW * 0.45, cardH * 0.045, 3);
+        sc.fill();
+        // checklist rows
+        const rows = 5;
+        for (let r = 0; r < rows; r++) {
+          const ry = cardH * 0.26 + r * (cardH * 0.12);
+          // check circle
+          sc.fillStyle = '#c9a84c';
+          sc.beginPath();
+          sc.arc(cardW * 0.16, ry, cardW * 0.025, 0, Math.PI * 2);
+          sc.fill();
+          sc.strokeStyle = '#fff';
+          sc.lineWidth = 1.6;
+          sc.beginPath();
+          sc.moveTo(cardW * 0.145, ry);
+          sc.lineTo(cardW * 0.158, ry + cardW * 0.012);
+          sc.lineTo(cardW * 0.178, ry - cardW * 0.012);
+          sc.stroke();
+          // text line
+          sc.strokeStyle = 'rgba(70,55,30,0.28)';
+          sc.lineWidth = 3;
+          sc.beginPath();
+          sc.moveTo(cardW * 0.24, ry);
+          sc.lineTo(cardW * (0.78 - r * 0.05), ry);
+          sc.stroke();
+        }
+        sc.globalAlpha = 1;
+      }
+      sc.restore();
+    }
+
+    // sparkle accents when complete
+    if (k > 0.85) {
+      const sa = (k - 0.85) / 0.15;
+      for (let i = 0; i < 6; i++) {
+        const ang = (i / 6) * Math.PI * 2 + t * 0.0008;
+        const rr = W * 0.28 + Math.sin(t * 0.002 + i) * 8;
+        const px = cx + Math.cos(ang) * rr;
+        const py = cy + Math.sin(ang) * rr * 0.7;
+        sc.beginPath();
+        sc.arc(px, py, 2.2, 0, Math.PI * 2);
+        sc.fillStyle = 'rgba(232,201,109,' + (0.5 * sa) + ')';
+        sc.fill();
+      }
+    }
+  }
+
+  // captions + progress dots
+  const captions = Array.prototype.slice.call(document.querySelectorAll('.story-caption'));
+  const dots = Array.prototype.slice.call(document.querySelectorAll('.story-progress .dot'));
+  function updateCaptions(p) {
+    let stage = 0;
+    if (p >= 0.66) stage = 2; else if (p >= 0.38) stage = 1; else stage = 0;
+    captions.forEach((c, i) => c.classList.toggle('active', i === stage));
+    dots.forEach((d, i) => d.classList.toggle('active', i === stage));
+  }
+
+  function computeStoryProgress() {
+    const rect = storyEl.getBoundingClientRect();
+    const total = storyEl.offsetHeight - window.innerHeight;
+    if (total <= 0) return 0;
+    return clamp01(-rect.top / total);
+  }
+
+  let storyTick = 0;
+  function storyLoop() {
+    storyTick += 16;
+    storyProgress = computeStoryProgress();
+    // ease rendered progress toward actual for buttery motion
+    if (renderedProgress < 0) renderedProgress = storyProgress;
+    renderedProgress += (storyProgress - renderedProgress) * 0.12;
+    if (Math.abs(renderedProgress - storyProgress) < 0.0005) renderedProgress = storyProgress;
+    drawStory(renderedProgress, storyTick);
+    updateCaptions(storyProgress);
+    requestAnimationFrame(storyLoop);
+  }
+  sizeStoryCanvas();
+  window.addEventListener('resize', sizeStoryCanvas);
+  requestAnimationFrame(storyLoop);
+
+  /* ───────────── Navbar scrolled state ───────────── */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', function () {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  }, { passive: true });
+
+  /* ───────────── Reveal on scroll ───────────── */
+  const revealObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(function (el) { revealObserver.observe(el); });
+
+  /* ───────────── Stat counters ───────────── */
+  const counterObserver = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseInt(el.dataset.count, 10);
+      const suffixRaw = el.dataset.suffix || '+';
+      const suffix = suffixRaw === '%' ? '%' : (suffixRaw === 'h' ? ' س' : '+');
+      let current = 0;
+      const step = target / 60;
+      const timer = setInterval(function () {
+        current += step;
+        if (current >= target) { el.textContent = target + suffix; clearInterval(timer); }
+        else { el.textContent = Math.round(current) + suffix; }
+      }, 16);
+      counterObserver.unobserve(el);
+    });
+  }, { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach(function (c) { counterObserver.observe(c); });
+})();
+</script>
+</body>
+</html>
